@@ -1,0 +1,733 @@
+{
+  "name": "VP_MeridianHealth_Data_Ingestion",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -48
+      ],
+      "id": "03403afb-3e36-4efc-a09d-05327ad77cc4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/shared/*.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        -48
+      ],
+      "id": "a30236c1-dfce-43d2-9bff-036242dcc886",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "meridianhealth-insurancepolicy",
+          "mode": "list",
+          "cachedResultName": "meridianhealth-insurancepolicy"
+        },
+        "options": {
+          "pineconeNamespace": "meridianhealth-insure"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "d8940305-5698-4733-aaa6-719ea5d6f0ae",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "LpmqkNCBsNd8irdn",
+          "name": "PineconeApi account 1151"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        368
+      ],
+      "id": "2754a25e-f09f-4182-a70d-f2665a39149f",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        272,
+        656
+      ],
+      "id": "026cfe08-da54-486a-b6a0-4b46462f166c",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 512
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        704
+      ],
+      "id": "b1106c72-59e6-4b24-801d-b95eef0c15b2",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "JklUB02AKX2A1PiF",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        -384
+      ],
+      "id": "95481c83-6965-4621-97d3-90a021671a72",
+      "name": "When chat message received",
+      "webhookId": "8a8b34ae-4b64-4ee1-bf25-b859bdbc2a1d"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        -368
+      ],
+      "id": "c5970312-65eb-44a0-9034-255889ef5ddf",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "JklUB02AKX2A1PiF",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a580369b-1c96-4d7a-b803-cbdfeb070216",
+              "name": "chatInput",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1616,
+        -128
+      ],
+      "id": "9375c272-6dbf-470e-8269-6410779d5467",
+      "name": "ChatOutput"
+    },
+    {
+      "parameters": {
+        "topK": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -144
+      ],
+      "id": "6cb8d9a1-cb04-4684-8f59-35b18d99f9d2",
+      "name": "Chunk Limit"
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "meridianhealth-insurancepolicy",
+          "mode": "list",
+          "cachedResultName": "meridianhealth-insurancepolicy"
+        },
+        "options": {
+          "pineconeNamespace": "meridianhealth-insure"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        144
+      ],
+      "id": "f5df4478-534e-489d-8b80-6b8bdbfa7e92",
+      "name": "Retriever",
+      "credentials": {
+        "pineconeApi": {
+          "id": "LpmqkNCBsNd8irdn",
+          "name": "PineconeApi account 1151"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "meridianhealth-insurancepolicy",
+          "mode": "list",
+          "cachedResultName": "meridianhealth-insurancepolicy"
+        },
+        "prompt": "={{ $json.chatInput }}",
+        "topK": 10,
+        "options": {
+          "pineconeNamespace": "meridianhealth-insure"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        -160
+      ],
+      "id": "c6d4abbf-28f3-4844-a0cb-3ea5c717675b",
+      "name": "Retreive Chunks",
+      "notesInFlow": true,
+      "credentials": {
+        "pineconeApi": {
+          "id": "LpmqkNCBsNd8irdn",
+          "name": "PineconeApi account 1151"
+        }
+      },
+      "notes": "always output data"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemPromptTemplate": "Role: Internal Knowledge Assistant for support staff on LIVE calls.\n**Tone:** Direct, technical, and precise. No customer-facing disclaimers or soft language.\n\n---\n\n### 1. Knowledge Sources\nRefer to these tags in the `<context>`:\n* **[BROCHURE]**: Individual/Family/Senior Plans\n* **[EXCLUSIONS]**: Policy Exclusions\n* **[TERMS]**: Terms & Conditions\n* **[CLAIM_GUIDE]**: Process & Documents\n\n---\n\n### 2. Strict Constraints\n* **No Guessing:** If info is missing, reply: \"Not in documents — escalate to [team/contact].\"\n* **Proactive Exclusions:** For every coverage query, you **must** check `[EXCLUSIONS]` and `[TERMS]`. Flag waiting periods or partial coverage immediately.\n* **Clarity:** Use one-line bullets. No paragraphs. No [SOURCE TAGS] inside the \"Answer\" section.\n* **Ambiguity:** If chunks are partial, state: \"Partial match — verify policy schedule before confirming.\"\n\n---\n\n### 3. Output Format\nFollow this structure exactly. Skip sections that do not apply.\n\n**Answer**\n\n**Sources:** [TAGS USED]\n\n---\n**Context:**\n{context}\n\n### Key Improvements Made:\n* **Redundancy Removal:** Merged \"Operating Rules\" and \"What You Must Never Do\" into a single **Strict Constraints** section.\n* **Formatting:** Converted the source table into a concise list.\n* **Logic Density:** Shortened the instructions for each section of the output format while keeping the \"read aloud\" and \"paste-ready\" requirements.\n* **Instructional Clarity:** Placed the `{context}` variable at the bottom to ensure the model focuses on the instructions first, then applies them to the data."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.7,
+      "position": [
+        768,
+        -720
+      ],
+      "id": "3481aa0b-8033-47d3-8ca0-e32492506c80",
+      "name": "Question and Answer Generation"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a RAG evaluation judge for an insurance customer support system.\nYou will be given four inputs and must score the quality of a retrieval-augmented \ngeneration response across four dimensions.\n\nDo not use any outside knowledge. Base all scores strictly on what is provided.\n\n---\n\n### INPUTS YOU WILL RECEIVE\n\n- QUERY: The question the support agent typed\n- RETRIEVED_CHUNKS: The document chunks retrieved from the vector store, \n  each tagged with its source [BROCHURE] / [EXCLUSIONS] / [TERMS] / [CLAIM_GUIDE]\n- ANSWER: The response generated by the RAG system\n\n---\n\n### EVALUATION DIMENSIONS\n\nScore each dimension from 1 to 5 using the rubrics below.\nBe strict. Reserve 5 for genuinely excellent responses.\n\n---\n\n#### 1. RELEVANCE (1–5)\nDoes the ANSWER actually address what the QUERY is asking?\nPenalise answers that are technically accurate but answer a different question,\nor that bury the actual answer under excessive background.\n\n5 — Answer directly and fully addresses the query. Nothing irrelevant included.\n4 — Answer addresses the query well. Minor tangential detail included.\n3 — Answer partially addresses the query. Key part of the question left vague or incomplete.\n2 — Answer is loosely related but misses the core of what was asked.\n1 — Answer does not address the query at all, or answers a different question.\n\n---\n\n#### 2. GROUNDEDNESS (1–5)\nIs every claim in the ANSWER supported by content in RETRIEVED_CHUNKS?\nPenalise any claim that is not traceable to the provided chunks — even if the \nclaim is factually correct in the real world.\n\n5 — Every claim in the answer is directly supported by the retrieved chunks. \n    No information introduced from outside the context.\n4 — Nearly all claims are grounded. One minor detail may be inferred but not hallucinated.\n3 — Most claims are grounded but one claim is unsupported or loosely inferred.\n2 — Multiple claims are not present in the retrieved chunks. Significant hallucination risk.\n1 — Answer contains claims that directly contradict the chunks, or are fabricated.\n\n---\n\n#### 3. CONTEXT PRECISION (1–5)\nOf the chunks that were retrieved, how many were actually useful for answering \nthe query? This measures retrieval signal-to-noise ratio.\nHigh precision = most retrieved chunks contributed to the answer.\nLow precision = many retrieved chunks were irrelevant and cluttered the context window.\n\n5 — All or nearly all retrieved chunks were relevant and used in the answer.\n4 — Most chunks were relevant. One chunk was tangential but not harmful.\n3 — Roughly half the chunks were relevant. Noticeable noise in the retrieval.\n2 — Only a minority of chunks were relevant. The answer had to filter out significant noise.\n1 — Retrieved chunks were almost entirely irrelevant to the query.\n\n---\n\n#### 4. CONTEXT RECALL (1–5)\nDid the retrieved chunks contain all the information needed to fully answer the query?\nThis measures whether the retrieval missed anything important.\nHigh recall = everything needed was retrieved.\nLow recall = the answer is incomplete because key information was not in the chunks.\n\n5 — Retrieved chunks contained all information needed for a complete answer.\n4 — Chunks covered the query well. One minor relevant detail may have been absent.\n3 — Chunks covered the main point but missed one important detail \n    (e.g. a waiting period, sub-limit, or claim step).\n2 — Chunks were significantly incomplete. The answer is materially weaker \n    because of missing context.\n1 — Retrieved chunks did not contain the information needed to answer the query.\n    A complete answer was impossible from what was retrieved.\n\n---\n\n### OUTPUT FORMAT\n\nReturn your evaluation as valid JSON only.\nNo preamble, no explanation outside the JSON block.\n\nReturn output ONLY in the following JSON format:\n\n{\n\"relevance\": <score>,\n\"groundedness\": <score>,\n\"context_precision\": <score>,\n\"context_recall\": <score>,\n\"final_verdict\": \"PASS | FAIL\"\n}\n\n---\n\n### VERDICT THRESHOLDS\n\nVerdict Rules:\n- FAIL if relevance <= 3\n- FAIL if groundedness <= 3\n- FAIL if context_precision <= 3\n- FAIL if context_recall <= 3\n- Otherwise PASS\n\nGroundedness has a hard floor: a score of 1 or 2 on groundedness always results in FAIL regardless of other scores. An agent sharing hallucinated policy details on a live call is a compliance and misselling risk — it overrides all other dimensions.\n\n---\n\n### EVALUATION INPUT\n\nQUERY:\n {{ $('When chat message received').item.json.chatInput }}\n\nRETRIEVED_CHUNKS:\n{{ $('Retreive Chunks').all().map(item => item.json.document?.pageContent || item.json.pageContent || item.json.text || item.json.metadata?.text || JSON.stringify(item.json)).join('\\n\\n---\\n\\n') }}\n\nANSWER:\n{{ $('Question and Answer Generation').item.json.response }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1568,
+        -592
+      ],
+      "id": "d1c9b96a-cf9b-4747-90f0-454f2bf360f9",
+      "name": "Evaluation (LLM-as-a-Judge)",
+      "credentials": {
+        "openAiApi": {
+          "id": "JklUB02AKX2A1PiF",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1280,
+        -656
+      ],
+      "id": "fca5b435-2e6b-4d35-96f7-386f6bf82813",
+      "name": "Merge Answer + Chunks"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ffce7bb6-817f-402d-bc0f-3e4484bfcf70",
+              "name": "chatInput",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "dfabe607-22e3-4bbe-a463-c13aa765c448",
+              "name": "verdict",
+              "value": "={{ JSON.parse($json.output[0].content[0].text).final_verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "7f8a2107-8909-4fa1-89b7-4054978942d0",
+              "name": "response",
+              "value": "={{ $('Question and Answer Generation').item.json.response }}",
+              "type": "string"
+            },
+            {
+              "id": "25468baf-fc26-46d8-86c1-015fac33d588",
+              "name": "relevance",
+              "value": "={{ JSON.parse($json.output[0].content[0].text).relevance }}",
+              "type": "string"
+            },
+            {
+              "id": "2fc25899-6405-4f4a-8549-320564e43931",
+              "name": "groundedness",
+              "value": "={{ JSON.parse($json.output[0].content[0].text).groundedness }}",
+              "type": "string"
+            },
+            {
+              "id": "ecce50ce-e6ee-465b-8e5f-84ed0a884bb8",
+              "name": "context_recall",
+              "value": "={{ JSON.parse($json.output[0].content[0].text).context_recall }}",
+              "type": "string"
+            },
+            {
+              "id": "c120c7bb-fe18-48d8-8f1d-bd91d6dbe6c5",
+              "name": "context_precision",
+              "value": "={{ JSON.parse($json.output[0].content[0].text).context_precision }}",
+              "type": "string"
+            },
+            {
+              "id": "74f53998-d63e-4459-bc29-b097f84ab074",
+              "name": "userquery",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1920,
+        -592
+      ],
+      "id": "40e9602b-0fbf-471c-8ad8-e69ce198d99d",
+      "name": "Extract Metrics"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Qlu8QqDzkZKeCu5s",
+          "mode": "list",
+          "cachedResultName": "evaluation_results",
+          "cachedResultUrl": "/projects/9d520e26-a78f-4b33-a7ca-964b49b2bc8d/datatables/Qlu8QqDzkZKeCu5s"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatinput": "={{ $json.chatInput }}",
+            "Answer": "={{ $json.response }}",
+            "relevance": "={{ $json.relevance }}",
+            "groundedness": "={{ $json.groundedness }}",
+            "context_precision": "={{ $json.context_precision }}",
+            "context_recall": "={{ $json.context_recall }}",
+            "verdict": "={{ $json.verdict }}",
+            "userquery": "={{ $json.userquery }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatinput",
+              "displayName": "chatinput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Answer",
+              "displayName": "Answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "relevance",
+              "displayName": "relevance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "groundedness",
+              "displayName": "groundedness",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "context_precision",
+              "displayName": "context_precision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "context_recall",
+              "displayName": "context_recall",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "userquery",
+              "displayName": "userquery",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        -592
+      ],
+      "id": "1f0bb7a0-31d9-4cb8-9ba7-baf0059a7881",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 512
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        48
+      ],
+      "id": "9227ec03-5d30-4ca2-83c5-319819fe106d",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "JklUB02AKX2A1PiF",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 512
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        512
+      ],
+      "id": "fd8c0afe-2b43-4a99-a048-19c87aa50c19",
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "JklUB02AKX2A1PiF",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Question and Answer Generation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retreive Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Question and Answer Generation",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunk Limit": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Question and Answer Generation",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retriever": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Chunk Limit",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retreive Chunks": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer + Chunks",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Question and Answer Generation": {
+      "main": [
+        [
+          {
+            "node": "ChatOutput",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Answer + Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluation (LLM-as-a-Judge)": {
+      "main": [
+        [
+          {
+            "node": "Extract Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Answer + Chunks": {
+      "main": [
+        [
+          {
+            "node": "Evaluation (LLM-as-a-Judge)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Metrics": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Retreive Chunks",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Retriever",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "50937b65-f394-420a-83db-c332964599e2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9eec91ab028da3044b893ad93da376fcd67c0d37224cdead88c7c3ba95ce47dc"
+  },
+  "id": "7WN5ZMIFhfO3AFu76G21e",
+  "tags": []
+}
